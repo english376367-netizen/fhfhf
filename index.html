@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 7 Grammar Practice – Quantifiers</title>
+<style>
+:root{--blue:#2563eb;--blue2:#dbeafe;--ink:#172554;--muted:#64748b;--green:#15803d;--red:#b91c1c;--bg:#f3f7ff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,#eff6ff,#fdf2f8);color:#172033;min-height:100vh}
+.wrap{max-width:820px;margin:0 auto;padding:18px}
+header{text-align:center;padding:16px 8px}
+h1{font-size:clamp(23px,5vw,34px);margin:5px 0;color:#1e3a8a}
+.sub{color:#52627a;margin:8px 0}
+.panel{background:#fff;border-radius:20px;padding:22px;box-shadow:0 8px 28px #1e3a8a14;margin:14px 0}
+.hidden{display:none!important}
+input[type=password]{width:100%;padding:14px;border:2px solid #cbd5e1;border-radius:12px;font-size:18px;margin:10px 0}
+button{border:0;border-radius:12px;padding:13px 18px;font-size:16px;font-weight:700;cursor:pointer}
+.primary{background:var(--blue);color:white}
+.primary:disabled{background:#94a3b8;cursor:not-allowed}
+.option{display:block;width:100%;text-align:left;background:#f1f5f9;color:#172033;margin:10px 0;padding:15px;border:2px solid transparent;line-height:1.35}
+.option:hover:not(:disabled){border-color:#93c5fd;background:#eff6ff}
+.option:disabled{cursor:default;opacity:1}
+.option.correct{background:#dcfce7;border-color:#22c55e;color:#14532d}
+.option.wrong{background:#fee2e2;border-color:#ef4444;color:#7f1d1d}
+.topline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#52627a;font-weight:700;font-size:14px}
+.progress{height:9px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:14px 0 22px}
+.bar{height:100%;width:0;background:linear-gradient(90deg,#2563eb,#8b5cf6);transition:width .25s}
+.qtext{font-size:clamp(19px,4vw,24px);font-weight:700;line-height:1.45;margin:18px 0}
+.feedback{border-radius:14px;padding:15px;margin-top:16px;line-height:1.55}
+.feedback.good{background:#f0fdf4;border:1px solid #86efac}
+.feedback.bad{background:#fef2f2;border:1px solid #fca5a5}
+.feedback strong{display:block;margin-bottom:5px}
+.translation{color:#334155;margin-top:7px}
+.explain{margin-top:7px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px}
+.section-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.section-card{background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px;padding:14px}
+.section-card button{width:100%;margin-top:10px}
+.score{font-size:28px;font-weight:800;color:#1d4ed8}
+.small{font-size:13px;color:#64748b}
+.notice{color:#b91c1c;font-weight:700;min-height:22px}
+@media(max-width:520px){.wrap{padding:10px}.panel{padding:17px}.nav button{flex:1}.qtext{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>GRADE 7 – GRAMMAR PRACTICE</h1>
+<div class="sub">SOME • ANY • A LOT OF • HOW MUCH • HOW MANY</div>
+</header>
+
+<section id="login" class="panel">
+<h2>Enter the password</h2>
+<p>Nhập mật khẩu để bắt đầu làm bài.</p>
+<input id="password" type="password" inputmode="numeric" placeholder="Password" autocomplete="off">
+<button class="primary" onclick="unlock()">Start</button>
+<div id="loginError" class="notice" aria-live="polite"></div>
+</section>
+
+<section id="home" class="panel hidden">
+<h2>Choose an exercise</h2>
+<p>Chọn từng phần để làm bài. Mỗi câu chỉ được trả lời một lần. Sau khi chọn, đáp án sẽ bị khóa và hệ thống hiển thị điểm, giải thích cùng nghĩa tiếng Việt của cả câu.</p>
+<div class="section-grid" id="sections"></div>
+</section>
+
+<section id="quiz" class="panel hidden">
+<div class="topline"><span id="sectionName"></span><span id="counter"></span><span id="liveScore"></span></div>
+<div class="progress"><div id="bar" class="bar"></div></div>
+<div id="question" class="qtext"></div>
+<div id="options"></div>
+<div id="feedback" aria-live="polite"></div>
+<div class="nav">
+<button class="primary" id="backBtn" onclick="goHome()">Exercise list</button>
+<button class="primary" id="nextBtn" onclick="nextQuestion()" disabled>Next question</button>
+</div>
+</section>
+
+<section id="result" class="panel hidden">
+<h2>Exercise completed!</h2>
+<div class="score" id="finalScore"></div>
+<p id="resultText"></p>
+<button class="primary" onclick="goHome()">Back to exercises</button>
+</section>
+</div>
+<script>
+const exercises = [
+{title:"Exercise 1 – Multiple Choice", questions:[
+{q:"There are ______ apples in the fridge.",opts:["some","any","much","how much"],a:0,why:"Dùng some trong câu khẳng định với danh từ đếm được số nhiều (apples).",vi:"Có một vài quả táo trong tủ lạnh."},
+{q:"We don't have ______ milk left.",opts:["some","any","many","a"],a:1,why:"Dùng any trong câu phủ định. Milk là danh từ không đếm được.",vi:"Chúng ta không còn chút sữa nào."},
+{q:"How ______ eggs do you need?",opts:["much","many","some","any"],a:1,why:"Eggs là danh từ đếm được số nhiều nên dùng How many.",vi:"Bạn cần bao nhiêu quả trứng?"},
+{q:"How ______ water do you drink every day?",opts:["many","some","much","any"],a:2,why:"Water là danh từ không đếm được nên dùng How much.",vi:"Bạn uống bao nhiêu nước mỗi ngày?"},
+{q:"My mother buys ______ vegetables at the supermarket.",opts:["a lot of","much","any","how many"],a:0,why:"A lot of dùng được với danh từ đếm được số nhiều. Vegetables là danh từ đếm được số nhiều.",vi:"Mẹ tôi mua rất nhiều rau ở siêu thị."},
+{q:"Would you like ______ orange juice?",opts:["any","some","many","how much"],a:1,why:"Dùng some trong lời mời hoặc lời đề nghị lịch sự.",vi:"Bạn có muốn uống một chút nước cam không?"},
+{q:"Are there ______ bananas on the table?",opts:["some","any","much","a lot"],a:1,why:"Dùng any trong câu hỏi thông thường. Bananas là danh từ đếm được số nhiều.",vi:"Có quả chuối nào trên bàn không?"},
+{q:"There isn't ______ sugar in the bowl.",opts:["some","many","any","a lot"],a:2,why:"Dùng any trong câu phủ định. Sugar là danh từ không đếm được.",vi:"Không có chút đường nào trong bát."},
+{q:"My family eats ______ rice every day.",opts:["many","a lot of","any","how many"],a:1,why:"A lot of đi với danh từ không đếm được rice để chỉ số lượng nhiều.",vi:"Gia đình tôi ăn rất nhiều cơm mỗi ngày."},
+{q:"______ students are there in your class?",opts:["How much","How many","Any","Some"],a:1,why:"Students là danh từ đếm được số nhiều nên dùng How many.",vi:"Có bao nhiêu học sinh trong lớp của bạn?"}
+]},
+{title:"Exercise 2 – Fill in the blanks",questions:[
+{q:"I need ______ eggs to make a cake.",opts:["some","any","a lot of","How much","How many"],a:0,why:"Some dùng trong câu khẳng định. Eggs là danh từ đếm được số nhiều.",vi:"Tôi cần một vài quả trứng để làm bánh."},
+{q:"There isn't ______ cheese in the fridge.",opts:["some","any","a lot of","How much","How many"],a:1,why:"Any thường dùng trong câu phủ định. Cheese là danh từ không đếm được.",vi:"Không có chút phô mai nào trong tủ lạnh."},
+{q:"______ oranges do you want?",opts:["some","any","a lot of","How much","How many"],a:4,why:"Oranges là danh từ đếm được số nhiều nên dùng How many.",vi:"Bạn muốn bao nhiêu quả cam?"},
+{q:"______ bread do we need?",opts:["some","any","a lot of","How much","How many"],a:3,why:"Bread là danh từ không đếm được nên dùng How much.",vi:"Chúng ta cần bao nhiêu bánh mì?"},
+{q:"There are ______ students in the school.",opts:["some","any","a lot of","How much","How many"],a:2,why:"A lot of đứng trước danh từ đếm được số nhiều students để chỉ số lượng nhiều.",vi:"Có rất nhiều học sinh trong trường."},
+{q:"Would you like ______ tea?",opts:["some","any","a lot of","How much","How many"],a:0,why:"Some thường được dùng trong lời mời hoặc lời đề nghị.",vi:"Bạn có muốn uống một chút trà không?"},
+{q:"We don't have ______ carrots.",opts:["some","any","a lot of","How much","How many"],a:1,why:"Any được dùng trong câu phủ định. Carrots là danh từ đếm được số nhiều.",vi:"Chúng tôi không có củ cà rốt nào."},
+{q:"My father drinks ______ coffee every morning.",opts:["some","any","a lot of","How much","How many"],a:2,why:"A lot of có thể đi với danh từ không đếm được coffee.",vi:"Bố tôi uống rất nhiều cà phê mỗi buổi sáng."},
+{q:"______ money do you have?",opts:["some","any","a lot of","How much","How many"],a:3,why:"Money là danh từ không đếm được nên dùng How much.",vi:"Bạn có bao nhiêu tiền?"},
+{q:"There are ______ books on the bookshelf.",opts:["some","any","a lot of","How much","How many"],a:2,why:"A lot of dùng với danh từ đếm được số nhiều books.",vi:"Có rất nhiều sách trên giá sách."}
+]},
+{title:"Exercise 5 – Complete the dialogue",questions:[
+{q:"Mom: We need to buy ______ vegetables.",opts:["some","any","a lot of","How much","How many"],a:2,why:"Theo đáp án bài tập, chọn a lot of để diễn tả cần mua nhiều rau. Vegetables là danh từ đếm được số nhiều.",vi:"Mẹ: Chúng ta cần mua rất nhiều rau."},
+{q:"Tom: OK, Mom. ______ potatoes do we need?",opts:["some","any","a lot of","How much","How many"],a:4,why:"Potatoes là danh từ đếm được số nhiều nên dùng How many.",vi:"Tom: Vâng, mẹ. Chúng ta cần bao nhiêu củ khoai tây?"},
+{q:"Tom: And do we need ______ carrots?",opts:["some","any","a lot of","How much","How many"],a:1,why:"Đây là câu hỏi Yes/No thông thường nên dùng any.",vi:"Tom: Và chúng ta có cần củ cà rốt nào không?"},
+{q:"Mom: Yes, we need ______ carrots.",opts:["some","any","a lot of","How much","How many"],a:0,why:"Some dùng trong câu khẳng định để nói cần một ít cà rốt.",vi:"Mẹ: Có, chúng ta cần một ít cà rốt."},
+{q:"Tom: ______ milk do we need?",opts:["some","any","a lot of","How much","How many"],a:3,why:"Milk là danh từ không đếm được nên dùng How much.",vi:"Tom: Chúng ta cần bao nhiêu sữa?"},
+{q:"Mom: Do we have ______ eggs at home?",opts:["some","any","a lot of","How much","How many"],a:1,why:"Any thường dùng trong câu hỏi Yes/No để hỏi có trứng hay không.",vi:"Mẹ: Ở nhà chúng ta có quả trứng nào không?"}
+]},
+{title:"Exercise 6 – Challenge",questions:[
+{q:"There are ______ people at the party.",opts:["many","much"],a:0,why:"People là danh từ đếm được số nhiều nên dùng many.",vi:"Có nhiều người ở bữa tiệc."},
+{q:"I don't have ______ free time today.",opts:["some","any"],a:1,why:"Any được dùng trong câu phủ định. Free time là danh từ không đếm được.",vi:"Hôm nay tôi không có chút thời gian rảnh nào."},
+{q:"Would you like ______ sandwiches?",opts:["some","any"],a:0,why:"Some thường được dùng trong lời mời, lời đề nghị.",vi:"Bạn có muốn ăn một vài chiếc bánh mì kẹp không?"},
+{q:"______ rice is there in the bag?",opts:["How many","How much"],a:1,why:"Rice là danh từ không đếm được nên dùng How much.",vi:"Có bao nhiêu gạo trong túi?"},
+{q:"She has ______ beautiful dresses.",opts:["a lot of","much"],a:0,why:"Dresses là danh từ đếm được số nhiều, dùng a lot of để chỉ nhiều.",vi:"Cô ấy có rất nhiều chiếc váy đẹp."},
+{q:"Are there ______ students in the library?",opts:["some","any"],a:1,why:"Any thường dùng trong câu hỏi Yes/No.",vi:"Có học sinh nào trong thư viện không?"},
+{q:"______ bottles of water do you want?",opts:["How much","How many"],a:1,why:"Bottles là danh từ đếm được số nhiều nên dùng How many.",vi:"Bạn muốn bao nhiêu chai nước?"},
+{q:"We need ______ flour to make a cake.",opts:["some","any"],a:0,why:"Some dùng trong câu khẳng định. Flour là danh từ không đếm được.",vi:"Chúng ta cần một ít bột mì để làm bánh."}
+]}
+];
+
+let currentEx=0,currentQ=0,score=0,answered=false,totals=exercises.map(()=>({score:0,done:false}));
+const $=id=>document.getElementById(id);
+function unlock(){if($("password").value==="367"){$("login").classList.add("hidden");$("home").classList.remove("hidden");renderHome()}else{$("loginError").textContent="Incorrect password. Please try again.";}}
+$("password").addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});
+function renderHome(){
+$("sections").innerHTML="";
+exercises.forEach((ex,i)=>{
+const t=totals[i],card=document.createElement("div");card.className="section-card";
+card.innerHTML=`<strong>${ex.title}</strong><div class="small">${ex.questions.length} questions</div><div class="small">${t.done?"Completed":"Not started"}</div>${t.done?`<div class="score">${t.score}/${ex.questions.length}</div>`:""}`;
+const b=document.createElement("button");b.className="primary";b.textContent=t.done?"View result":"Start";b.onclick=()=>startExercise(i);card.appendChild(b);$("sections").appendChild(card);
+});
+}
+function startExercise(i){currentEx=i;currentQ=0;score=0;$("home").classList.add("hidden");$("result").classList.add("hidden");$("quiz").classList.remove("hidden");showQuestion()}
+function showQuestion(){
+const ex=exercises[currentEx],q=ex.questions[currentQ];answered=false;
+$("sectionName").textContent=ex.title;$("counter").textContent=`Question ${currentQ+1} / ${ex.questions.length}`;$("liveScore").textContent=`Score: ${score}`;
+$("bar").style.width=`${currentQ/ex.questions.length*100}%`;$("question").textContent=q.q;$("options").innerHTML="";$("feedback").innerHTML="";
+q.opts.forEach((opt,i)=>{const b=document.createElement("button");b.className="option";b.textContent=String.fromCharCode(65+i)+". "+opt;b.onclick=()=>choose(i);$("options").appendChild(b)});
+$("nextBtn").disabled=true;$("nextBtn").textContent=currentQ===ex.questions.length-1?"See result":"Next question";
+}
+function choose(i){
+if(answered)return;answered=true;const q=exercises[currentEx].questions[currentQ],buttons=[...$("options").querySelectorAll("button")],correct=i===q.a;
+if(correct)score++;
+buttons.forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add("correct");if(j===i&&!correct)b.classList.add("wrong")});
+$("liveScore").textContent=`Score: ${score}`;
+$("bar").style.width=`${(currentQ+1)/exercises[currentEx].questions.length*100}%`;
+$("feedback").className="feedback "+(correct?"good":"bad");
+$("feedback").innerHTML=`<strong>${correct?"✓ Correct!":"✗ Incorrect!"}</strong><div><b>Correct answer:</b> ${q.opts[q.a]}</div><div class="explain"><b>Giải thích:</b> ${q.why}</div><div class="translation"><b>Nghĩa cả câu:</b> ${q.vi}</div>`;
+$("nextBtn").disabled=false;
+}
+function nextQuestion(){if(!answered)return;if(currentQ<exercises[currentEx].questions.length-1){currentQ++;showQuestion()}else{finish()}}
+function finish(){totals[currentEx]={score,done:true};$("quiz").classList.add("hidden");$("result").classList.remove("hidden");$("finalScore").textContent=`${score} / ${exercises[currentEx].questions.length}`;$("resultText").textContent=`Bạn đã hoàn thành ${exercises[currentEx].title}. Số câu đúng: ${score}/${exercises[currentEx].questions.length}. Bài đã được khóa và không thể làm lại trong phiên này.`}
+function goHome(){$("quiz").classList.add("hidden");$("result").classList.add("hidden");$("home").classList.remove("hidden");renderHome()}
+</script>
+</body>
+</html>
